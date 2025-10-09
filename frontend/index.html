@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi App de Música</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding-bottom: 150px; /* espacio para reproductor */
+        background: #121212;
+        color: #fff;
+    }
+    h1 {
+        text-align: center;
+        margin: 20px 0;
+        font-weight: 300;
+    }
+    .album {
+        display: flex;
+        gap: 20px;
+        background: #1e1e1e;
+        margin: 15px auto;
+        padding: 15px;
+        border-radius: 10px;
+        max-width: 900px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .album img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    .album-info {
+        flex: 1;
+    }
+    .song {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid #333;
+    }
+    .song button {
+        background: #1db954;
+        border: none;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .song button:hover {
+        background: #1ed760;
+    }
+    /* Reproductor fijo */
+    #player-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #282828;
+        display: flex;
+        align-items: center;
+        padding: 10px 20px;
+        gap: 10px;
+        box-shadow: 0 -4px 10px rgba(0,0,0,0.7);
+        z-index: 100;
+    }
+    #current-song {
+        width: 250px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #audio-player {
+        flex: 1;
+    }
+    #controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    #controls button {
+        background: none;
+        border: none;
+        color: #1db954;
+        font-size: 20px;
+        cursor: pointer;
+    }
+    #controls button:hover {
+        color: #1ed760;
+    }
+    input[type=range] {
+        width: 100px;
+    }
+</style>
+</head>
+<body>
+<h1>Mi App de Música</h1>
+<div id="songs"></div>
+
+<!-- Reproductor fijo -->
+<div id="player-container">
+    <div id="current-song">Selecciona una canción...</div>
+    <div id="controls">
+        <button id="prev">⏮️</button>
+        <button id="play">▶️</button>
+        <button id="next">⏭️</button>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+    </div>
+    <audio id="audio-player"></audio>
+</div>
+
+<script>
+const apiUrl = "http://192.168.50.183:8000/"; // Tu backend
+const songsDiv = document.getElementById("songs");
+const audioPlayer = document.getElementById("audio-player");
+const currentSong = document.getElementById("current-song");
+
+let playlist = [];
+let currentIndex = -1;
+
+// Controles
+const playBtn = document.getElementById("play");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeSlider = document.getElementById("volume");
+
+volumeSlider.addEventListener("input", () => audioPlayer.volume = volumeSlider.value);
+
+playBtn.addEventListener("click", () => {
+    if (audioPlayer.paused) audioPlayer.play();
+    else audioPlayer.pause();
+});
+
+prevBtn.addEventListener("click", () => {
+    if (playlist.length === 0) return;
+    currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+    playCurrent();
+});
+
+nextBtn.addEventListener("click", () => {
+    if (playlist.length === 0) return;
+    currentIndex = (currentIndex + 1) % playlist.length;
+    playCurrent();
+});
+
+function playCurrent() {
+    const song = playlist[currentIndex];
+    audioPlayer.src = apiUrl + "stream/" + encodeURIComponent(song.fullPath);
+    audioPlayer.play();
+    currentSong.textContent = song.name + " - " + song.album;
+}
+
+// Cargar canciones
+fetch(apiUrl)
+    .then(res => res.json())
+    .then(data => {
+        const canciones = data.canciones;
+
+        const albums = {};
+        canciones.forEach(songPath => {
+            const parts = songPath.split("/");
+            const album = parts.length > 1 ? parts[0] : "Sin Álbum";
+            if (!albums[album]) albums[album] = [];
+            albums[album].push(parts[parts.length - 1]);
+        });
+
+        for (const [album, songs] of Object.entries(albums)) {
+            const albumDiv = document.createElement("div");
+            albumDiv.className = "album";
+
+            const coverImg = document.createElement("img");
+            coverImg.src = apiUrl + "cover/" + encodeURIComponent(album + "/cover.jpg");
+            coverImg.onerror = () => coverImg.style.display = "none";
+            albumDiv.appendChild(coverImg);
+
+            const albumInfo = document.createElement("div");
+            albumInfo.className = "album-info";
+
+            const title = document.createElement("h2");
+            title.textContent = album;
+            albumInfo.appendChild(title);
+
+            songs.forEach(song => {
+                const songDiv = document.createElement("div");
+                songDiv.className = "song";
+                songDiv.textContent = song;
+
+                const boton = document.createElement("button");
+                boton.textContent = "▶️ Play";
+                boton.onclick = () => {
+                    currentIndex = playlist.findIndex(s => s.fullPath === album + "/" + song);
+                    playCurrent();
+                };
+
+                songDiv.appendChild(boton);
+                albumInfo.appendChild(songDiv);
+
+                playlist.push({name: song, album, fullPath: album + "/" + song});
+            });
+
+            albumDiv.appendChild(albumInfo);
+            songsDiv.appendChild(albumDiv);
+        }
+    })
+    .catch(err => console.error("Error al cargar canciones:", err));
+
+audioPlayer.addEventListener("ended", () => {
+    nextBtn.click();
+});
+</script>
+</body>
+</html>
+
