@@ -1,30 +1,28 @@
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse, JSONResponse
+import os
 import requests
+from dotenv import load_dotenv  # 👈 Importa dotenv
+
+# Cargar las variables del archivo .env
+load_dotenv()
 
 app = FastAPI()
 
-# ✅ URL pública de tu bucket Cloudflare R2
-BASE_R2_URL = "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/"
+# Leer las variables desde el .env
+R2_ACCOUNT_ID = os.getenv("R2_ACCOUNT_ID")
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY")
+R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME")
 
-# Lista de canciones
-CANCIONES = [
-    "PhantomoftheOpera(2015Remaster).mp3",
-    "RunningFree(2015Remaster).mp3",
-    "RuntotheHills(2015Remaster).mp3"
-]
+# URL pública base del bucket
+BASE_URL = f"https://pub-{R2_ACCOUNT_ID}.r2.dev/{R2_BUCKET_NAME}/albums"
 
 @app.get("/")
 def listar_canciones():
-    """Devuelve un JSON con todas las canciones disponibles."""
-    return JSONResponse({
-        "total_canciones": len(CANCIONES),
-        "canciones": CANCIONES
-    })
-
-@app.get("/stream/{nombre}")
-def stream_cancion(nombre: str):
-    """Redirige a la URL pública de Cloudflare R2 para reproducir la canción."""
-    url = f"{BASE_R2_URL}{nombre}"
-    return RedirectResponse(url)
+    canciones = [
+        {"titulo": "Phantom of the Opera (2015 Remaster)", "url": f"{BASE_URL}/PhantomoftheOpera(2015Remaster).mp3"},
+        {"titulo": "Running Free (2015 Remaster)", "url": f"{BASE_URL}/RunningFree(2015Remaster).mp3"},
+        {"titulo": "Run to the Hills (2015 Remaster)", "url": f"{BASE_URL}/RuntotheHills(2015Remaster).mp3"}
+    ]
+    return {"total_canciones": len(canciones), "canciones": canciones}
     
