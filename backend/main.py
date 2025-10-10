@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
-# 🔹 Permitir que el frontend se conecte sin problemas
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -12,10 +11,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 🔹 URL base pública del bucket Cloudflare R2
 CLOUDFLARE_BASE_URL = "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums"
 
-# 🔹 Lista de canciones disponibles
 SONGS = [
     {
         "name": "Phantom of the Opera (2015 Remaster)",
