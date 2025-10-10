@@ -1,28 +1,39 @@
 from fastapi import FastAPI
 import os
 import requests
-from dotenv import load_dotenv  # 👈 Importa dotenv
+from dotenv import load_dotenv
 
-# Cargar las variables del archivo .env
+# Cargar variables de entorno desde el archivo .env
 load_dotenv()
 
 app = FastAPI()
 
-# Leer las variables desde el .env
-R2_ACCOUNT_ID = os.getenv("R2_ACCOUNT_ID")
+# Variables de entorno de Cloudflare R2
+R2_BUCKET_URL = os.getenv("R2_BUCKET_URL")
 R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID")
 R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY")
-R2_BUCKET_NAME = os.getenv("R2_BUCKET_NAME")
-
-# URL pública base del bucket
-BASE_URL = f"https://pub-{R2_ACCOUNT_ID}.r2.dev/{R2_BUCKET_NAME}/albums"
 
 @app.get("/")
+def home():
+    return {"mensaje": "🎶 Bienvenido a tu API de música con Cloudflare R2"}
+
+@app.get("/canciones")
 def listar_canciones():
-    canciones = [
-        {"titulo": "Phantom of the Opera (2015 Remaster)", "url": f"{BASE_URL}/PhantomoftheOpera(2015Remaster).mp3"},
-        {"titulo": "Running Free (2015 Remaster)", "url": f"{BASE_URL}/RunningFree(2015Remaster).mp3"},
-        {"titulo": "Run to the Hills (2015 Remaster)", "url": f"{BASE_URL}/RuntotheHills(2015Remaster).mp3"}
-    ]
-    return {"total_canciones": len(canciones), "canciones": canciones}
+    try:
+        # Listado de canciones dentro del bucket
+        response = requests.get(f"{R2_BUCKET_URL}")
+        if response.status_code != 200:
+            return {"error": "No se pudo acceder al bucket", "status": response.status_code}
+        
+        # Aquí podrías conectar con Cloudflare R2 directamente mediante su API
+        # Para esta versión básica simulamos que los archivos están accesibles en:
+        canciones = [
+            "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/PhantomoftheOpera(2015Remaster).mp3",
+            "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/RunningFree(2015Remaster).mp3",
+            "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/RuntotheHills(2015Remaster).mp3"
+        ]
+        return {"total_canciones": len(canciones), "canciones": canciones}
+
+    except Exception as e:
+        return {"error": str(e)}
     
