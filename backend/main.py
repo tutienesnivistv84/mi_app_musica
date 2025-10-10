@@ -2,30 +2,25 @@ from fastapi import FastAPI
 import os
 from dotenv import load_dotenv
 
-# Cargar variables de entorno
 load_dotenv()
 
 app = FastAPI()
 
 @app.get("/")
 def home():
-    return {"mensaje": "🎶 Bienvenido a tu API de música con Cloudflare R2"}
+    return {"mensaje": "🎶 Bienvenido a tu API de música con Firebase Storage"}
 
 @app.get("/canciones")
 def listar_canciones():
-    # Lista de canciones disponibles en tu bucket público R2
     canciones = [
         {
             "titulo": "Phantom of the Opera (2015 Remaster)",
-            "url": "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/PhantomoftheOpera(2015Remaster).mp3"
+            "url": "https://firebasestorage.googleapis.com/v0/b/miappmusica-e6ca2.firebasestorage.app/o/PhantomoftheOpera(2015Remaster).mp3?alt=media&token=8ff9043f-dfec-4e57-bd59-47d968b34275"
         },
         {
             "titulo": "Running Free (2015 Remaster)",
-            "url": "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/RunningFree(2015Remaster).mp3"
-        },
-        {
-            "titulo": "Run to the Hills (2015 Remaster)",
-            "url": "https://pub-e07bf8f7ac6646168034fec058e4a877.r2.dev/miappmusica/albums/RuntotheHills(2015Remaster).mp3"
+            "url": "https://firebasestorage.googleapis.com/v0/b/miappmusica-e6ca2.firebasestorage.app/o/RunningFree(2015Remaster).mp3?alt=media&token=5ed46901-0cbc-4eca-92c2-3f361978e542"
         }
+        // Si tienes más, los agregas en el mismo formato
     ]
     return {"total_canciones": len(canciones), "canciones": canciones}
