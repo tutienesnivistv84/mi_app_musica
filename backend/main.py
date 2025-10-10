@@ -1,8 +1,4 @@
 from fastapi import FastAPI
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
 
 app = FastAPI()
 
@@ -21,6 +17,5 @@ def listar_canciones():
             "titulo": "Running Free (2015 Remaster)",
             "url": "https://firebasestorage.googleapis.com/v0/b/miappmusica-e6ca2.firebasestorage.app/o/RunningFree(2015Remaster).mp3?alt=media&token=5ed46901-0cbc-4eca-92c2-3f361978e542"
         }
-        // Si tienes más, los agregas en el mismo formato
     ]
     return {"total_canciones": len(canciones), "canciones": canciones}
