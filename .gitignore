@@ -9,3 +9,5 @@ venv/
 .DS_Store
 .musica/
 musica/
+.DS_Store
+.env
